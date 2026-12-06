@@ -23,4 +23,20 @@ final class ConformanceTest extends TestCase
         $out = stream_get_contents($pipes[1]);
         $this->assertSame(0, proc_close($p), $out);
     }
+
+    public function testAFailureShowsTheExitStatus(): void
+    {
+        // an example that ends silently with a non-zero status (as a crash does) says which status
+        $bootstrap = tempnam(sys_get_temp_dir(), 'fi-exit');
+        file_put_contents($bootstrap, '<?php exit(3);');
+        try {
+            $cmd = [PHP_BINARY, __DIR__ . '/../bin/fiber-interop-conformance', $bootstrap, '01-go-await'];
+            $p = proc_open($cmd, [1 => ['pipe', 'w']], $pipes);
+            $out = stream_get_contents($pipes[1]);
+            $this->assertSame(1, proc_close($p));
+            $this->assertStringContainsString("--- exit status 3\n", $out);
+        } finally {
+            unlink($bootstrap);
+        }
+    }
 }
