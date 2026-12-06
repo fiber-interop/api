@@ -35,6 +35,10 @@ foreach (glob(dirname(__DIR__) . '/examples/*.php') as $file) {
     if ($err !== '') {
         echo "--- stderr\n$err";
     }
+    if ($code !== 0) {
+        // a crash leaves no stderr: the status tells a fatal error (255) from a signal (128 + signal)
+        echo "--- exit status $code\n";
+    }
 }
 echo $failed ? "$failed example(s) failed\n" : "all examples passed\n";
 exit($failed ? 1 : 0);
